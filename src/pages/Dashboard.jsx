@@ -48,9 +48,9 @@ function Dashboard() {
         <p className="text-gray-400 mt-6">Cargando datos...</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-          <StatCard title="Students" total={stats.students} />
-          <StatCard title="Courses" total={stats.courses} />
-          <StatCard title="Enrollments" total={stats.enrollments} />
+         <StatCard title="Estudiantes" total={stats.students} color="indigo" />
+         <StatCard title="Cursos" total={stats.courses} color="emerald" />
+         <StatCard title="Matrículas" total={stats.enrollments} color="amber" />
         </div>
       )}
     </div>

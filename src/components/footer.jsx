@@ -1,9 +1,10 @@
-function footer() {
-    return (
-        <footer className="footer text- 2xl text-center  text-gray-500 py-4">
-            <p> 2026 Cesde - Julio Cesar All rights reserved.</p>
-        </footer> 
-    );
+function Footer() {
+  return (
+    <footer className="flex items-center justify-between text-xs text-slate-500 px-6 py-4 border-t border-slate-200 bg-white">
+      <span>Derechos reservados Cesde</span>
+      <span>Autor: Julio Cesar Florez</span>
+    </footer>
+  )
 }
 
-export default footer;
+export default Footer

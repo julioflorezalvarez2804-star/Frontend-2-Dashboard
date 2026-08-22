@@ -1,0 +1,3 @@
+function AppLogo({ size = 32 })
+ { return ( <svg width={size} height={size} viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" > <defs> <linearGradient id="appLogoGradient" x1="0" y1="0" x2="1" y2="1"> <stop offset="0%" stopColor="#38bdf8" /> <stop offset="100%" stopColor="#6366f1" /> </linearGradient> </defs> <rect width="40" height="40" rx="10" fill="url(#appLogoGradient)" /> <path d="M20 11L9 16.5L20 22L28.5 17.7V24.5H30.5V16.5L20 11Z" fill="white" /> <path d="M14 19.6V24.2C14 26.3 16.7 28 20 28C23.3 28 26 26.3 26 24.2V19.6L20 22.6L14 19.6Z" fill="white" fillOpacity="0.9" /> </svg> ) } 
+ export default AppLogo

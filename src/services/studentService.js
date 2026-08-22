@@ -58,4 +58,4 @@ export const deleteStudent = async (studentId) => {
     throw new Error(error.message);
   }
   return true;
-};
+};                              

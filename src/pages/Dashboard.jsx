@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../services/supabaseClient'
+import { getStudents } from '../services/studentService'
+import { getCourses } from '../services/courseService'
+import { getEnrollments } from '../services/enrollmentService'
 import StatCard from '../components/StatCard'
 
 function Dashboard() {
@@ -12,26 +14,22 @@ function Dashboard() {
 
   useEffect(() => {
     async function fetchStats() {
-      const { count: studentsCount, error: studentsError } = await supabase
-            .from('Student')
-            .select('*', { count: 'exact', head: true })
-
-            if (studentsError) console.log('ERROR STUDENTS:', studentsError)
-
-      const { count: coursesCount } = await supabase
-        .from('Course')
-        .select('*', { count: 'exact', head: true })
-
-      const { count: enrollmentsCount } = await supabase
-        .from('Enrollment')
-        .select('*', { count: 'exact', head: true })
-
-      setStats({
-        students: studentsCount ?? 0,
-        courses: coursesCount ?? 0,
-        enrollments: enrollmentsCount ?? 0,
-      })
-      setLoading(false)
+      try {
+        const [students, courses, enrollments] = await Promise.all([
+          getStudents(),
+          getCourses(),
+          getEnrollments(),
+        ])
+        setStats({
+          students: students.length,
+          courses: courses.length,
+          enrollments: enrollments.length,
+        })
+      } catch (err) {
+        console.log('ERROR DASHBOARD:', err)
+      } finally {
+        setLoading(false)
+      }
     }
 
     fetchStats()

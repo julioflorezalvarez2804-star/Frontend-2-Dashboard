@@ -1,59 +1,47 @@
-import { supabase } from '../config/supabase'
+import apiClient from './apiClient'
+import { getStudents } from './studentService'
+import { getCourses } from './courseService'
 
-const SELECT_WITH_RELATIONS = `
-  id,
-  enrollment_date,
-  status,
-  Student ( Student_Id, first_Name, last_Name ),
-  Course ( Course_id, Name, Code )
-`
+async function enrichEnrollments(enrollments) {
+  const [students, courses] = await Promise.all([getStudents(), getCourses()])
+  const studentsById = Object.fromEntries(students.map((s) => [s.id, s]))
+  const coursesById = Object.fromEntries(courses.map((c) => [c.id, c]))
+
+  return enrollments.map((e) => ({
+    ...e,
+    student: studentsById[e.studentId] ?? null,
+    course: coursesById[e.courseId] ?? null,
+  }))
+}
 
 export const getEnrollments = async () => {
-  const { data, error } = await supabase
-    .from('Enrollment')
-    .select(SELECT_WITH_RELATIONS);
-
-  if (error) throw new Error(error.message);
-  return data;
-};
+  const { data } = await apiClient.get('/enrollments')
+  return enrichEnrollments(data)
+}
 
 export const buscarEnrollmentsPorStatus = async (query) => {
-  const { data, error } = await supabase
-    .from('Enrollment')
-    .select(SELECT_WITH_RELATIONS)
-    .ilike('status', `%${query}%`);
-
-  if (error) throw new Error(error.message);
-  return data;
-};
+  const { data } = await apiClient.get('/enrollments')
+  const q = query.toLowerCase()
+  const filtered = data.filter((e) => e.status.toLowerCase().includes(q))
+  return enrichEnrollments(filtered)
+}
 
 export const createEnrollment = async (enrollment) => {
-  const { data, error } = await supabase
-    .from('Enrollment')
-    .insert([enrollment])
-    .select(SELECT_WITH_RELATIONS);
-
-  if (error) throw new Error(error.message);
-  return data[0];
-};
+  const { data } = await apiClient.post('/enrollments', enrollment)
+  return data
+}
 
 export const updateEnrollment = async (id, enrollment) => {
-  const { data, error } = await supabase
-    .from('Enrollment')
-    .update(enrollment)
-    .eq('id', id)
-    .select(SELECT_WITH_RELATIONS);
+  const { data } = await apiClient.put(`/enrollments/${id}`, enrollment)
+  return data
+}
 
-  if (error) throw new Error(error.message);
-  return data[0];
-};
+export const cancelEnrollment = async (id) => {
+  const { data } = await apiClient.patch(`/enrollments/${id}/cancel`)
+  return data
+}
 
 export const deleteEnrollment = async (id) => {
-  const { error } = await supabase
-    .from('Enrollment')
-    .delete()
-    .eq('id', id);
-
-  if (error) throw new Error(error.message);
-  return true;
-};
+  await apiClient.delete(`/enrollments/${id}`)
+  return true
+}

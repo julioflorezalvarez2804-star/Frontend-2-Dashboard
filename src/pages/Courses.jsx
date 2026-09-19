@@ -39,12 +39,12 @@ function Courses() {
   async function handleSubmit(formData) {
     setSaving(true); setErrorMsg('')
     try {
-      if (editingCourse) await updateCourse(editingCourse.Course_id, formData)
+      if (editingCourse) await updateCourse(editingCourse.id, formData)
       else await createCourse(formData)
       setModalOpen(false)
       await recargar()
     } catch (err) {
-      setErrorMsg(err.message)
+      setErrorMsg(err.response?.data?.message ?? err.message)
     } finally {
       setSaving(false)
     }
@@ -56,11 +56,11 @@ function Courses() {
     if (!deleteTarget) return
     setDeleting(true); setErrorMsg('')
     try {
-      await deleteCourse(deleteTarget.Course_id)
+      await deleteCourse(deleteTarget.id)
       setDeleteTarget(null)
       await recargar()
     } catch (err) {
-      setErrorMsg(err.message)
+      setErrorMsg(err.response?.data?.message ?? err.message)
     } finally {
       setDeleting(false)
     }
@@ -92,11 +92,11 @@ function Courses() {
             </thead>
             <tbody>
               {courses.map((curso) => (
-                <tr key={curso.Course_id} className="border-t border-slate-100">
-                  <td className="px-4 py-3">{curso.Name}</td>
-                  <td className="px-4 py-3 text-slate-500">{curso.Code}</td>
+                <tr key={curso.id} className="border-t border-slate-100">
+                  <td className="px-4 py-3">{curso.name}</td>
+                  <td className="px-4 py-3 text-slate-500">{curso.code}</td>
                   <td className="px-4 py-3 text-slate-500">{curso.maxCapacity}</td>
-                  <td className="px-4 py-3 text-slate-500">{curso.Descripcion}</td>
+                  <td className="px-4 py-3 text-slate-500">{curso.description}</td>
                   <td className="px-4 py-3">
                     <Button variant="ghost" className="mr-3" onClick={() => handleEditar(curso)}>Editar</Button>
                     <Button variant="ghost" className="!text-red-500" onClick={() => handleEliminarClick(curso)}>Eliminar</Button>
@@ -111,7 +111,7 @@ function Courses() {
       </main>
       <CourseFormModal isOpen={modalOpen} onClose={() => setModalOpen(false)} onSubmit={handleSubmit} initialData={editingCourse} saving={saving} />
       <ConfirmDialog isOpen={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)} onConfirm={handleConfirmDelete} confirming={deleting}
-        title="Eliminar curso" message={deleteTarget ? `¿Seguro que quieres eliminar el curso "${deleteTarget.Name}"? Esta acción no se puede deshacer.` : ''} />
+        title="Eliminar curso" message={deleteTarget ? `¿Seguro que quieres eliminar el curso "${deleteTarget.name}"? Esta acción no se puede deshacer.` : ''} />
     </div>
   )
 }

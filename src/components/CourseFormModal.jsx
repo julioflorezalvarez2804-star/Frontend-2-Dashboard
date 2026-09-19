@@ -3,7 +3,7 @@ import Modal from './Modal'
 import Input from './Input'
 import Button from './Button'
 
-const emptyForm = { Name: '', Code: '', Descripcion: '', maxCapacity: '' }
+const emptyForm = { name: '', code: '', description: '', maxCapacity: '' }
 
 function CourseFormModal({ isOpen, onClose, onSubmit, initialData, saving }) {
   const [form, setForm] = useState(emptyForm)
@@ -15,9 +15,9 @@ function CourseFormModal({ isOpen, onClose, onSubmit, initialData, saving }) {
       setForm(
         initialData
           ? {
-              Name: initialData.Name ?? '',
-              Code: initialData.Code ?? '',
-              Descripcion: initialData.Descripcion ?? '',
+              name: initialData.name ?? '',
+              code: initialData.code ?? '',
+              description: initialData.description ?? '',
               maxCapacity: initialData.maxCapacity ?? '',
             }
           : emptyForm
@@ -33,8 +33,8 @@ function CourseFormModal({ isOpen, onClose, onSubmit, initialData, saving }) {
 
   function validate() {
     const newErrors = {}
-    if (!form.Name.trim()) newErrors.Name = 'El nombre es obligatorio'
-    if (!form.Code.trim()) newErrors.Code = 'El código es obligatorio'
+    if (!form.name.trim()) newErrors.name = 'El nombre es obligatorio'
+    if (!form.code.trim()) newErrors.code = 'El código es obligatorio'
     if (!form.maxCapacity || Number(form.maxCapacity) <= 0) {
       newErrors.maxCapacity = 'La capacidad debe ser mayor a 0'
     }
@@ -51,9 +51,9 @@ function CourseFormModal({ isOpen, onClose, onSubmit, initialData, saving }) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={isEditing ? 'Editar curso' : 'Nuevo curso'}>
       <form onSubmit={handleSubmit}>
-        <Input label="Nombre" name="Name" value={form.Name} onChange={handleChange} placeholder="Ej: Programación I" required error={errors.Name} />
-        <Input label="Código" name="Code" value={form.Code} onChange={handleChange} placeholder="Ej: PROG-101" required error={errors.Code} />
-        <Input label="Descripción" name="Descripcion" value={form.Descripcion} onChange={handleChange} placeholder="Breve descripción del curso" />
+        <Input label="Nombre" name="name" value={form.name} onChange={handleChange} placeholder="Ej: Programación I" required error={errors.name} />
+        <Input label="Código" name="code" value={form.code} onChange={handleChange} placeholder="Ej: PROG-101" required error={errors.code} />
+        <Input label="Descripción" name="description" value={form.description} onChange={handleChange} placeholder="Breve descripción del curso" />
         <Input label="Capacidad máxima" type="number" name="maxCapacity" value={form.maxCapacity} onChange={handleChange} placeholder="Ej: 30" required error={errors.maxCapacity} />
         <div className="flex justify-end gap-2 mt-6">
           <Button variant="secondary" onClick={onClose} disabled={saving}>Cancelar</Button>

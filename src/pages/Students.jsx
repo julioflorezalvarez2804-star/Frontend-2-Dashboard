@@ -39,12 +39,12 @@ function Students() {
   async function handleSubmit(formData) {
     setSaving(true); setErrorMsg('')
     try {
-      if (editingStudent) await updateStudent(editingStudent.Student_Id, formData)
+      if (editingStudent) await updateStudent(editingStudent.id, formData)
       else await createStudent(formData)
       setModalOpen(false)
       await recargar()
     } catch (err) {
-      setErrorMsg(err.message)
+      setErrorMsg(err.response?.data?.message ?? err.message)
     } finally {
       setSaving(false)
     }
@@ -56,11 +56,11 @@ function Students() {
     if (!deleteTarget) return
     setDeleting(true); setErrorMsg('')
     try {
-      await deleteStudent(deleteTarget.Student_Id)
+      await deleteStudent(deleteTarget.id)
       setDeleteTarget(null)
       await recargar()
     } catch (err) {
-      setErrorMsg(err.message)
+      setErrorMsg(err.response?.data?.message ?? err.message)
     } finally {
       setDeleting(false)
     }
@@ -86,17 +86,17 @@ function Students() {
                 <th className="px-4 py-3 font-medium">Nombre</th>
                 <th className="px-4 py-3 font-medium">Apellido</th>
                 <th className="px-4 py-3 font-medium">Correo</th>
-                <th className="px-4 py-3 font-medium">Celular</th>
+                <th className="px-4 py-3 font-medium">Fecha de nacimiento</th>
                 <th className="px-4 py-3 font-medium">Acciones</th>
               </tr>
             </thead>
             <tbody>
               {students.map((est) => (
-                <tr key={est.Student_Id} className="border-t border-slate-100">
-                  <td className="px-4 py-3">{est.first_Name}</td>
-                  <td className="px-4 py-3">{est.last_Name}</td>
+                <tr key={est.id} className="border-t border-slate-100">
+                  <td className="px-4 py-3">{est.firstName}</td>
+                  <td className="px-4 py-3">{est.lastName}</td>
                   <td className="px-4 py-3 text-slate-500">{est.email}</td>
-                  <td className="px-4 py-3 text-slate-500">{est.phone_number}</td>
+                  <td className="px-4 py-3 text-slate-500">{est.birthDate}</td>
                   <td className="px-4 py-3">
                     <Button variant="ghost" className="mr-3" onClick={() => handleEditar(est)}>Editar</Button>
                     <Button variant="ghost" className="!text-red-500" onClick={() => handleEliminarClick(est)}>Eliminar</Button>
@@ -111,7 +111,7 @@ function Students() {
       </main>
       <StudentFormModal isOpen={modalOpen} onClose={() => setModalOpen(false)} onSubmit={handleSubmit} initialData={editingStudent} saving={saving} />
       <ConfirmDialog isOpen={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)} onConfirm={handleConfirmDelete} confirming={deleting}
-        title="Eliminar estudiante" message={deleteTarget ? `¿Seguro que quieres eliminar a ${deleteTarget.first_Name} ${deleteTarget.last_Name}? Esta acción no se puede deshacer.` : ''} />
+        title="Eliminar estudiante" message={deleteTarget ? `¿Seguro que quieres eliminar a ${deleteTarget.firstName} ${deleteTarget.lastName}? Esta acción no se puede deshacer.` : ''} />
     </div>
   )
 }

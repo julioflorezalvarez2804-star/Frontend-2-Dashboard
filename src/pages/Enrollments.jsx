@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getEnrollments, buscarEnrollmentsPorStatus, createEnrollment, updateEnrollment, deleteEnrollment } from '../services/enrollmentService'
+import { getEnrollments, buscarEnrollmentsPorStatus, createEnrollment, updateEnrollment, cancelEnrollment, deleteEnrollment } from '../services/enrollmentService'
 import Button from '../components/Button'
 import EnrollmentFormModal from '../components/EnrollmentFormModal'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -44,9 +44,19 @@ function Enrollments() {
       setModalOpen(false)
       await recargar()
     } catch (err) {
-      setErrorMsg(err.message)
+      setErrorMsg(err.response?.data?.message ?? err.message)
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function handleCancelar(enrollment) {
+    setErrorMsg('')
+    try {
+      await cancelEnrollment(enrollment.id)
+      await recargar()
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message ?? err.message)
     }
   }
 
@@ -60,7 +70,7 @@ function Enrollments() {
       setDeleteTarget(null)
       await recargar()
     } catch (err) {
-      setErrorMsg(err.message)
+      setErrorMsg(err.response?.data?.message ?? err.message)
     } finally {
       setDeleting(false)
     }
@@ -93,14 +103,17 @@ function Enrollments() {
             <tbody>
               {enrollments.map((e) => (
                 <tr key={e.id} className="border-t border-slate-100">
-                  <td className="px-4 py-3">{e.Student ? `${e.Student.first_Name} ${e.Student.last_Name}` : '—'}</td>
-                  <td className="px-4 py-3 text-slate-500">{e.Course ? `${e.Course.Name} (${e.Course.Code})` : '—'}</td>
-                  <td className="px-4 py-3 text-slate-500">{e.enrollment_date}</td>
+                  <td className="px-4 py-3">{e.student ? `${e.student.firstName} ${e.student.lastName}` : '—'}</td>
+                  <td className="px-4 py-3 text-slate-500">{e.course ? `${e.course.name} (${e.course.code})` : '—'}</td>
+                  <td className="px-4 py-3 text-slate-500">{e.enrollmentDate}</td>
                   <td className="px-4 py-3">
-                    <span className="px-2 py-1 rounded-full text-xs bg-emerald-100 text-emerald-700">{e.status}</span>
+                    <span className={`px-2 py-1 rounded-full text-xs ${e.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{e.status}</span>
                   </td>
                   <td className="px-4 py-3">
                     <Button variant="ghost" className="mr-3" onClick={() => handleEditar(e)}>Editar</Button>
+                    {e.status === 'ACTIVE' && (
+                      <Button variant="ghost" className="mr-3 !text-amber-600" onClick={() => handleCancelar(e)}>Cancelar</Button>
+                    )}
                     <Button variant="ghost" className="!text-red-500" onClick={() => handleEliminarClick(e)}>Eliminar</Button>
                   </td>
                 </tr>

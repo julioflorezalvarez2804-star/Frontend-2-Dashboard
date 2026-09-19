@@ -1,61 +1,31 @@
-import { supabase } from "../config/supabase";
+import apiClient from './apiClient'
 
 export const getStudents = async () => {
-  const { data, error } = await supabase
-    .from('Student')
-    .select('*');
-
-  if (error) {
-    throw new Error(error.message);
-  }
-  return data;
-};
+  const { data } = await apiClient.get('/students')
+  return data
+}
 
 export const buscarEstudiantesPorNombre = async (query) => {
-  const { data, error } = await supabase
-    .from('Student')
-    .select('*')
-    .or(`first_Name.ilike.%${query}%,last_Name.ilike.%${query}%`);
-
-  if (error) {
-    throw new Error(error.message);
-  }
-  return data;
-};
+  const { data } = await apiClient.get('/students')
+  const q = query.toLowerCase()
+  return data.filter(
+    (s) =>
+      s.firstName.toLowerCase().includes(q) ||
+      s.lastName.toLowerCase().includes(q)
+  )
+}
 
 export const createStudent = async (student) => {
-  const { data, error } = await supabase
-    .from('Student')
-    .insert([student])
-    .select();
-
-  if (error) {
-    throw new Error(error.message);
-  }
-  return data[0];
-};
+  const { data } = await apiClient.post('/students', student)
+  return data
+}
 
 export const updateStudent = async (studentId, student) => {
-  const { data, error } = await supabase
-    .from('Student')
-    .update(student)
-    .eq('Student_Id', studentId)
-    .select();
-
-  if (error) {
-    throw new Error(error.message);
-  }
-  return data[0];
-};
+  const { data } = await apiClient.put(`/students/${studentId}`, student)
+  return data
+}
 
 export const deleteStudent = async (studentId) => {
-  const { error } = await supabase
-    .from('Student')
-    .delete()
-    .eq('Student_Id', studentId);
-
-  if (error) {
-    throw new Error(error.message);
-  }
-  return true;
-};                              
+  await apiClient.delete(`/students/${studentId}`)
+  return true
+}

@@ -4,10 +4,10 @@ import Input from './Input'
 import Button from './Button'
 
 const emptyForm = {
-  first_Name: '',
-  last_Name: '',
+  firstName: '',
+  lastName: '',
   email: '',
-  phone_number: '',
+  birthDate: '',
 }
 
 function StudentFormModal({ isOpen, onClose, onSubmit, initialData, saving }) {
@@ -21,10 +21,10 @@ function StudentFormModal({ isOpen, onClose, onSubmit, initialData, saving }) {
       setForm(
         initialData
           ? {
-              first_Name: initialData.first_Name ?? '',
-              last_Name: initialData.last_Name ?? '',
+              firstName: initialData.firstName ?? '',
+              lastName: initialData.lastName ?? '',
               email: initialData.email ?? '',
-              phone_number: initialData.phone_number ?? '',
+              birthDate: initialData.birthDate ?? '',
             }
           : emptyForm
       )
@@ -39,13 +39,14 @@ function StudentFormModal({ isOpen, onClose, onSubmit, initialData, saving }) {
 
   function validate() {
     const newErrors = {}
-    if (!form.first_Name.trim()) newErrors.first_Name = 'El nombre es obligatorio'
-    if (!form.last_Name.trim()) newErrors.last_Name = 'El apellido es obligatorio'
+    if (!form.firstName.trim()) newErrors.firstName = 'El nombre es obligatorio'
+    if (!form.lastName.trim()) newErrors.lastName = 'El apellido es obligatorio'
     if (!form.email.trim()) {
       newErrors.email = 'El correo es obligatorio'
     } else if (!/^\S+@\S+\.\S+$/.test(form.email)) {
       newErrors.email = 'El correo no es válido'
     }
+    if (!form.birthDate) newErrors.birthDate = 'La fecha de nacimiento es obligatoria'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
@@ -65,21 +66,21 @@ function StudentFormModal({ isOpen, onClose, onSubmit, initialData, saving }) {
       <form onSubmit={handleSubmit}>
         <Input
           label="Nombre"
-          name="first_Name"
-          value={form.first_Name}
+          name="firstName"
+          value={form.firstName}
           onChange={handleChange}
           placeholder="Ej: Ana"
           required
-          error={errors.first_Name}
+          error={errors.firstName}
         />
         <Input
           label="Apellido"
-          name="last_Name"
-          value={form.last_Name}
+          name="lastName"
+          value={form.lastName}
           onChange={handleChange}
           placeholder="Ej: Gómez"
           required
-          error={errors.last_Name}
+          error={errors.lastName}
         />
         <Input
           label="Correo"
@@ -92,11 +93,13 @@ function StudentFormModal({ isOpen, onClose, onSubmit, initialData, saving }) {
           error={errors.email}
         />
         <Input
-          label="Teléfono"
-          name="phone_number"
-          value={form.phone_number}
+          label="Fecha de nacimiento"
+          type="date"
+          name="birthDate"
+          value={form.birthDate}
           onChange={handleChange}
-          placeholder="Ej: 3001234567"
+          required
+          error={errors.birthDate}
         />
 
         <div className="flex justify-end gap-2 mt-6">
